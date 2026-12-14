@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="시흥 신혼집">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<title>시흥 신혼집 대시보드</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.48;
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #ec4899 130%);
+    color: #fff;
+    padding: calc(18px + env(safe-area-inset-top)) 16px 16px 16px;
+    border-radius: 0 0 22px 22px;
+    box-shadow: 0 6px 20px rgba(30, 58, 138, 0.18);
+    margin-bottom: 14px;
+  }
+  .hero-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hero h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.4px; }
+  .hero-sub { font-size: 12px; color: #e0e7ff; margin-top: 2px; }
+  .refresh-btn {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: #fff;
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .dday-scroll {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  @media (min-width: 720px) {
+    .dday-scroll { grid-template-columns: repeat(4, 1fr); }
+    .wrap { max-width: 980px; margin: 0 auto; }
+  }
+  .dday-card {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 12px;
+    padding: 9px 11px;
+  }
+  .dday-lbl { font-size: 11px; color: #e0e7ff; }
+  .dday-val { font-size: 18px; font-weight: 800; margin: 1px 0; }
+  .dday-date { font-size: 10.5px; color: #dbeafe; }
+
+  .wrap { padding: 0 14px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Chips */
+  .chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #475569;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+
+  /* Cards */
+  .apt-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 720px) { .apt-grid { grid-template-columns: repeat(2, 1fr); } }
+  .apt-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .apt-card.is-under4 { border: 1.8px solid #22c55e; background: #fcfffd; }
+  .apt-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .apt-name { font-size: 15.5px; font-weight: 800; color: var(--text); }
+  .apt-meta { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .pill {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .p-green { background: var(--green-bg); color: var(--green); border: 1px solid #bbf7d0; }
+  .p-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid #fde68a; }
+  .p-red { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+  .p-gray { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+  .price-box {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+  }
+  .p-lbl { font-size: 11px; color: var(--muted); }
+  .p-val { font-size: 14.5px; font-weight: 800; color: var(--blue); }
+  .p-val-sm { font-size: 12.5px; font-weight: 700; color: #334155; }
+  .apt-note { font-size: 12.5px; color: #334155; }
+
+  .action-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .btn-group { display: flex; gap: 6px; }
+  .btn-link {
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--blue-bg);
+    color: var(--blue);
+  }
+  .btn-link.sec { background: #f1f5f9; color: #334155; }
+  .stars { display: flex; gap: 2px; font-size: 19px; cursor: pointer; user-select: none; }
+  .star { color: #cbd5e1; }
+  .star.on { color: #f59e0b; }
+  .memo-area {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    min-height: 44px;
+    resize: vertical;
+  }
+
+  /* Info Cards */
+  .panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+  .panel h2 { font-size: 15.5px; font-weight: 800; color: #1e3a8a; margin-bottom: 8px; }
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+    gap: 10px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-k { color: var(--muted); font-weight: 600; flex-shrink: 0; }
+  .info-v { text-align: right; font-weight: 700; color: var(--text); }
+
+  .search-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .mini-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 8px;
+  }
+  .mini-item:last-child { border-bottom: none; }
+
+  .chk-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 2px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .chk-item input { width: 19px; height: 19px; margin-top: 2px; flex-shrink: 0; }
+  .chk-item.done span { text-decoration: line-through; color: #94a3b8; }
+
+  /* iOS Bottom Tab Bar */
+  .bottom-nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 7px 4px calc(7px + env(safe-area-inset-bottom)) 4px;
+    z-index: 100;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: #64748b;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 3px 0;
+  }
+  .nav-btn .ico { font-size: 19px; line-height: 1.1; }
+  .nav-btn.active { color: var(--blue); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-row">
+    <div>
+      <h1>시흥 신혼집 대시보드</h1>
+      <div class="hero-sub" id="syncTime">최종 시세 확인 중...</div>
+    </div>
+    <button class="refresh-btn" onclick="loadLive(true)">새로고침 ↻</button>
+  </div>
+  <div class="dday-scroll" id="ddayGrid"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- TAB 1: 장현 9곳 -->
+  <div id="tab-jh" class="tab-panel active">
+    <div class="chips" id="jhChips">
+      <button class="chip active" onclick="setJhFilter('all', this)">전체 9곳</button>
+      <button class="chip" onclick="setJhFilter('under4', this)">4억 이하</button>
+      <button class="chip" onclick="setJhFilter('near4', this)">4.1~4.2억 협상권</button>
+      <button class="chip" onclick="setJhFilter('has', this)">매물 있음</button>
+      <button class="chip" onclick="sortJh('price')">전세 낮은순</button>
+      <button class="chip" onclick="sortJh('parking')">주차순</button>
+    </div>
+    <div class="apt-grid" id="jhGrid"></div>
+  </div>
+
+  <!-- TAB 2: 전체 38곳 -->
+  <div id="tab-all" class="tab-panel">
+    <input class="search-input" id="allSearch" placeholder="단지명 또는 지역 검색 (예: 배곧, 장현, 은계)" oninput="renderAll()">
+    <div class="chips" id="allChips">
+      <button class="chip active" onclick="setAllFilter('all', this)">전체</button>
+      <button class="chip" onclick="setAllFilter('장현', this)">장현·능곡</button>
+      <button class="chip" onclick="setAllFilter('배곧', this)">배곧</button>
+      <button class="chip" onclick="setAllFilter('은계', this)">은계</button>
+      <button class="chip" onclick="setAllFilter('목감', this)">목감</button>
+      <button class="chip" onclick="setAllFilter('정왕', this)">정왕</button>
+      <button class="chip" onclick="setAllFilter('연꽃', this)">연꽃마을</button>
+    </div>
+    <div class="panel" id="allList"></div>
+  </div>
+
+  <!-- TAB 3: 지원금 & 대출 -->
+  <div id="tab-money" class="tab-panel">
+    <div class="panel">
+      <h2>💍 2027 혼인지원금 (12/2 예산 통과)</h2>
+      <div class="info-row"><span class="info-k">추천 신고일</span><span class="info-v" style="color:#15803d;">2027년 1월 이후</span></div>
+      <div class="info-row"><span class="info-k">지원 금액</span><span class="info-v">현금 100만 원 (1인 50만)</span></div>
+      <div class="info-row"><span class="info-k">지급 시기</span><span class="info-v">2027년 하반기 예정 (법 개정 확인)</span></div>
+    </div>
+
+    <div class="panel">
+      <h2>👶 2027 출산·육아 수당 (시흥 첫째 기준)</h2>
+      <div class="info-row"><span class="info-k">첫 1년 (0세 가정양육)</span><span class="info-v" style="color:#be185d;">총 약 1,600만 원 (월평균 133만)</span></div>
+      <div class="info-row"><span class="info-k">아이맞이지원금</span><span class="info-v">1,000만 원 현금 (분기별 분할)</span></div>
+      <div class="info-row"><span class="info-k">아동기본수당</span><span class="info-v">월 20만 (단계확대 → 만 13세 미만)</span></div>
+      <div class="info-row"><span class="info-k">0~1세 가정양육 가산</span><span class="info-v">매월 +30만 원 추가</span></div>
+      <div class="info-row"><span class="info-k">시흥시 일시금</span><span class="info-v">100만 원 (+경기 50만 추진 중)</span></div>
+    </div>
+
+    <div class="panel">
+      <h2>🏦 전세대출 2단계 전략</h2>
+      <div class="info-row"><span class="info-k">1단계 (2월 말~3월 초)</span><span class="info-v">시중은행 전세대출 (중도상환 면제)</span></div>
+      <div class="info-row"><span class="info-k">2단계 (5월 출산 후)</span><span class="info-v" style="color:#2563eb;">신생아 특례 버팀목 대환</span></div>
+      <div class="info-row"><span class="info-k">대환 필수 조건</span><span class="info-v" style="color:#b91c1c;">입주 후 3개월 내 · 순자산 3.45억↓</span></div>
+      <div class="info-row"><span class="info-k">증여세 비과세</span><span class="info-v">부모→자녀 1인 1.5억 (양가 3억)</span></div>
+    </div>
+
+    <div class="panel">
+      <h2>🎁 무료 임산부 혜택 (확인된 것만)</h2>
+      <div class="info-row"><span class="info-k">하기스 허그박스</span><span class="info-v"><a href="https://www.momq.co.kr" target="_blank">맘큐 신청 ↗</a> (배송비 3,500)</span></div>
+      <div class="info-row"><span class="info-k">시흥 모아건강센터</span><span class="info-v">정왕보건지소 3층 · SSOC 신청</span></div>
+      <div class="info-row"><span class="info-k">보건소 유축기 대여</span><span class="info-v">2개월 대여 · 031-310-5887</span></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: 체크리스트 -->
+  <div id="tab-chk" class="tab-panel">
+    <div class="panel">
+      <h2>🏠 집 구하기 · 계약 체크</h2>
+      <div id="chkHouse"></div>
+    </div>
+    <div class="panel">
+      <h2>👶 혼인 · 출산 준비 체크</h2>
+      <div id="chkBaby"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- iOS BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="openTab('tab-jh', this)"><span class="ico">🏠</span><span>장현 9곳</span></button>
+  <button class="nav-btn" onclick="openTab('tab-all', this)"><span class="ico">📋</span><span>전체 38곳</span></button>
+  <button class="nav-btn" onclick="openTab('tab-money', this)"><span class="ico">💰</span><span>지원·대출</span></button>
+  <button class="nav-btn" onclick="openTab('tab-chk', this)"><span class="ico">✅</span><span>체크리스트</span></button>
+</nav>
+
+<script>
+const EVENTS = [
+  { label: "혼인신고 추천일", date: "2027-01-02" },
+  { label: "공공산후조리원 예약", date: "2027-02-25" },
+  { label: "목표 입주 (3개월 기한)", date: "2027-03-01" },
+  { label: "출산 예정일 ♥", date: "2027-05-13" }
+];
+(function renderDDay(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  document.getElementById("ddayGrid").innerHTML = EVENTS.map(ev => {
+    const t = new Date(ev.date + "T00:00:00");
+    const d = Math.ceil((t - today) / 86400000);
+    const s = d > 0 ? `D-${d}` : (d === 0 ? "D-Day!" : `D+${Math.abs(d)}`);
+    return `<div class="dday-card"><div class="dday-lbl">${ev.label}</div><div class="dday-val">${s}</div><div class="dday-date">${ev.date}</div></div>`;
+  }).join("");
+})();
+
+let jhData = [];
+let jhFilter = "all";
+
+function getSaved(k, def) { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } }
+function setSaved(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+
+async function loadLive(showToast) {
+  try {
+    const res = await fetch("dashboard_data.json?t=" + Date.now(), { cache: "no-store" });
+    const data = await res.json();
+    jhData = data.janghyeon9 || [];
+    document.getElementById("syncTime").textContent = "시세 업데이트: " + (data.updated_at || "-") + " · 매시간 자동 갱신";
+    renderJH();
+    if (showToast) alert("최신 시세를 불러왔습니다! (" + data.updated_at + ")");
+  } catch (e) {
+    document.getElementById("syncTime").textContent = "시세 불러오기 실패 — 새로고침을 눌러주세요";
+  }
+}
+
+function openTab(id, btn) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setJhFilter(f, btn) {
+  jhFilter = f;
+  document.querySelectorAll("#jhChips .chip").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderJH();
+}
+function sortJh(by) {
+  if (by === "price") jhData.sort((a,b) => (a.min84 ?? 999999) - (b.min84 ?? 999999));
+  if (by === "parking") jhData.sort((a,b) => b.parking - a.parking);
+  renderJH();
+}
+function setRate(id, n) { const r = getSaved("m_rates", {}); r[id] = n; setSaved("m_rates", r); renderJH(); }
+function setMemo(id, v) { const m = getSaved("m_memos", {}); m[id] = v; setSaved("m_memos", m); }
+
+function renderJH() {
+  const rates = getSaved("m_rates", {});
+  const memos = getSaved("m_memos", {});
+  const list = jhData.filter(c => {
+    if (jhFilter === "under4") return c.min84 && c.min84 <= 40000;
+    if (jhFilter === "near4") return c.min84 && c.min84 > 40000 && c.min84 <= 42500;
+    if (jhFilter === "has") return c.cnt84 > 0;
+    return true;
+  });
+  document.getElementById("jhGrid").innerHTML = list.map(c => {
+    const badge = c.min84 && c.min84 <= 40000
+      ? `<span class="pill p-green">4억 이하 가능</span>`
+      : (c.min84 && c.min84 <= 42500 ? `<span class="pill p-amber">4.1~4.2억 협상</span>`
+      : (c.min84 ? `<span class="pill p-red">4.3억+</span>` : `<span class="pill p-gray">매물 없음</span>`));
+    const r = rates[c.id] || 0;
+    const stars = [1,2,3,4,5].map(n => `<span class="star ${n<=r?'on':''}" onclick="setRate('${c.id}',${n})">★</span>`).join("");
+    const mapUrl = "https://map.naver.com/p/search/" + encodeURIComponent("시흥 " + c.name);
+    const landUrl = "https://new.land.naver.com/complexes/" + c.id;
+    return `
+      <div class="apt-card ${c.min84 && c.min84 <= 40000 ? 'is-under4' : ''}">
+        <div class="apt-top">
+          <div>
+            <div class="apt-name">${c.name}</div>
+            <div class="apt-meta">${c.dong} · ${c.year} · ${c.units}세대 · 주차 <b>${c.parking}대</b></div>
+          </div>
+          ${badge}
+        </div>
+        <div class="price-box">
+          <div><div class="p-lbl">84㎡ 전세 (${c.cnt84}건)</div><div class="p-val">${c.j84}</div></div>
+          <div><div class="p-lbl">73~75㎡ 전세</div><div class="p-val-sm">${c.j74}</div></div>
+          <div style="grid-column:span 2"><div class="p-lbl">84㎡ 매매: <b style="color:#334155">${c.sale84}</b></div></div>
+        </div>
+        <div class="apt-note">${c.note}</div>
+        <div class="action-row">
+          <div class="btn-group">
+            <a class="btn-link" target="_blank" href="${landUrl}">네이버 부동산 ↗</a>
+            <a class="btn-link sec" target="_blank" href="${mapUrl}">지도</a>
+          </div>
+          <div class="stars">${stars}</div>
+        </div>
+        <textarea class="memo-area" placeholder="내 폰에 저장되는 임장 메모..." oninput="setMemo('${c.id}', this.value)">${(memos[c.id]||"").replace(/</g,"&lt;")}</textarea>
+      </div>`;
+  }).join("");
+}
+
+const ALL38 = [
+  ["장현·능곡","시흥시청역 동원로얄듀크(1차)","2020 · 1.51대","3.5~3.8억","예산 안","https://new.land.naver.com/complexes/119589"],
+  ["장현·능곡","장현 네이처뷰","2019 · 1.10대","호가 4억","예산 안","https://new.land.naver.com/complexes/192238"],
+  ["장현·능곡","장현 호반써밋","2020 · 1.54대","호가 4.1억","협상 가능","https://new.land.naver.com/complexes/122648"],
+  ["장현·능곡","장현리슈빌퍼스트클래스","2020 · 1.60대","호가 4.1억","협상 가능","https://new.land.naver.com/complexes/119357"],
+  ["장현·능곡","시흥장현 예다음 아르테","2023 · 1.44대","호가 4.2~4.3억","협상 가능","https://new.land.naver.com/complexes/130790"],
+  ["장현·능곡","유승한내들 퍼스트파크","2022 · 1.66대","호가 4.2~4.3억","협상 가능","https://new.land.naver.com/complexes/128376"],
+  ["장현·능곡","제일풍경채 에듀","2020 · 1.49대","호가 4.2억","협상 가능","https://new.land.naver.com/complexes/121989"],
+  ["장현·능곡","모아미래도 에듀포레","2020 · 1.63대","호가 4.2억","협상 가능","https://new.land.naver.com/complexes/120057"],
+  ["장현·능곡","금강펜테리움 센트럴파크","2021 · 1.50대","호가 4.5~6억","예산 초과","https://new.land.naver.com/complexes/122012"],
+  ["장현·능곡","제일풍경채센텀","2021 · 1.46대","호가 4.7~5.1억","예산 초과","https://new.land.naver.com/complexes/121990"],
+  ["장현·능곡","능곡 엘드수목토","2008 · 1.30대","호가 3.5억","예산 안","https://new.land.naver.com/complexes/27417"],
+  ["장현·능곡","능곡 힐스테이트","2009 · 1.29대","매물 0","예산 안","https://new.land.naver.com/complexes/100547"],
+  ["장현·능곡","능곡 신안인스빌","2008 · 1.24대","매물 0","예산 안","https://new.land.naver.com/complexes/27293"],
+  ["배곧","시흥배곧 중흥S클래스","2019 · 1.21대","호가 3~3.9억","예산 안","https://new.land.naver.com/complexes/112559"],
+  ["배곧","한라비발디캠퍼스 1차","2017 · 1.20대","호가 3.5~4.1억","예산 안","https://new.land.naver.com/complexes/109216"],
+  ["배곧","한라비발디캠퍼스 2차","2018 · 1.20대","호가 3.5~4억","예산 안","https://new.land.naver.com/complexes/110548"],
+  ["배곧","한라비발디캠퍼스 3차","2018 · 1.23대","호가 3.8~4억","예산 안","https://new.land.naver.com/complexes/112329"],
+  ["배곧","배곧 C1 호반써밋플레이스","2019 · 1.48대","3.99억","예산 안",""],
+  ["배곧","배곧 센텀베이 2차","2019 · 1.12대","3.22억","예산 안",""],
+  ["배곧","호반 3차 · 한신더휴 · SK뷰","15~18 · 1.16대","3.87~3.98억","예산 안",""],
+  ["은계","시흥은계 아란트리","2020 · 1.07대","3.87억","예산 안",""],
+  ["은계","시흥은계 네이처포레","2018 · 1.02대","4.04억","협상 가능",""],
+  ["목감","목감 한양수자인","2016 · 1.15대","3.74억","예산 안",""],
+  ["목감","목감 한신더휴센트럴파크","2017 · 1.16대","3.98억","예산 안",""],
+  ["목감","목감 호반써밋더레이크","2017 · 1.17대","4.12억","협상 가능",""],
+  ["정왕","파라곤 · 금강 · 호반 더프라임","2023 · 1.50대","3.06~3.24억","예산 안",""],
+  ["연꽃마을","연꽃마을 태평2 · 대우삼호","99~03 · 1.01대","2.38~2.41억","예산 안",""]
+];
+let allF = "all";
+function setAllFilter(f, btn) {
+  allF = f;
+  document.querySelectorAll("#allChips .chip").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderAll();
+}
+function renderAll() {
+  const q = (document.getElementById("allSearch").value || "").trim();
+  const rows = ALL38.filter(r => (allF === "all" || r[0].includes(allF)) && (!q || r[1].includes(q) || r[0].includes(q)));
+  document.getElementById("allList").innerHTML = rows.map(r => {
+    const u = r[5] || ("https://m.land.naver.com/search/result/" + encodeURIComponent("시흥 " + r[1]));
+    const cls = r[4] === "예산 안" ? "p-green" : (r[4].includes("협상") ? "p-amber" : "p-red");
+    return `<div class="mini-item">
+      <div><div style="font-weight:800;font-size:14px;">${r[1]}</div><div style="font-size:12px;color:#64748b;">${r[0]} · ${r[2]} · <b style="color:#2563eb">${r[3]}</b></div></div>
+      <div style="display:flex;align-items:center;gap:6px;"><span class="pill ${cls}">${r[4]}</span><a class="btn-link" target="_blank" href="${u}">보기</a></div>
+    </div>`;
+  }).join("");
+}
+
+const CH_H = [
+  "시흥시청역 동원로얄듀크(1차) 3.5~3.8억 방문 확인",
+  "가계약 전 집주인 전세대출 · HUG 보증보험 동의 확인",
+  "입주일을 2027년 2월 말~3월 초로 맞추기 (3개월 대환 기한)",
+  "시중은행 전세대출(중도상환수수료 면제 상품) 신청",
+  "특약 5가지 기재 + 등기부등본 3회 확인",
+  "부부 순자산 3억 4,500만 원 이하 확인",
+  "잔금 당일 전입신고 + 확정일자 (정부24)"
+];
+const CH_B = [
+  "2027년 1월 이후 구청/시청 혼인신고 (혼인지원금 100만)",
+  "맘큐 하기스 허그박스(배송비 3,500원) 지금 신청",
+  "2027.02.25 시흥 공공산후조리원 예약 (+ 분당 병행)",
+  "시흥 전입 후 보건소 임산부 등록 · 유축기 예약",
+  "출산 40일 전(4월 초) 산후도우미 신청",
+  "출산 후 60일 내 행복출산 원스톱 + 시흥 100만 신청",
+  "출생신고 직후(입주 3개월 내!) 신생아 특례 버팀목 대환"
+];
+function renderChks() {
+  const st = getSaved("m_chks", {});
+  const mk = (arr, id, p) => {
+    document.getElementById(id).innerHTML = arr.map((t, i) => {
+      const k = p + i, on = !!st[k];
+      return `<label class="chk-item ${on?'done':''}"><input type="checkbox" ${on?'checked':''} onchange="tgl('${k}')"><span>${t}</span></label>`;
+    }).join("");
+  };
+  mk(CH_H, "chkHouse", "h");
+  mk(CH_B, "chkBaby", "b");
+}
+function tgl(k) { const st = getSaved("m_chks", {}); st[k] = !st[k]; setSaved("m_chks", st); renderChks(); }
+
+loadLive(false);
+renderAll();
+renderChks();
+</script>
+</body>
+</html>
