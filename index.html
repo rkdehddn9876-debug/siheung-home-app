@@ -308,6 +308,9 @@
 
   <!-- TAB 1: 장현 9곳 -->
   <div id="tab-jh" class="tab-panel active">
+    <div id="ruleBanner" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:700;margin-bottom:10px;line-height:1.45;">
+      🔔 08~22시 10분마다 4억↓ 즉시 알림 · 매일 20:00 일일 종합 보고
+    </div>
     <div class="chips" id="jhChips">
       <button class="chip active" onclick="setJhFilter('all', this)">전체 9곳</button>
       <button class="chip" onclick="setJhFilter('under4', this)">4억 이하</button>
@@ -436,7 +439,9 @@ async function loadLive(showFeedback) {
     jhData = [...(data.janghyeon9 || [])];
     if (jhSort === "price") jhData.sort((a,b) => (a.min84 ?? 999999) - (b.min84 ?? 999999));
     if (jhSort === "parking") jhData.sort((a,b) => b.parking - a.parking);
-    document.getElementById("syncTime").textContent = "시세 업데이트: " + (data.updated_at || "-") + " · 매시간 자동 갱신";
+    document.getElementById("syncTime").textContent = "시세 업데이트: " + (data.updated_at || "-") + " · " + (data.schedule_short || "10분마다 체크 · 20시 보고");
+    const rb = document.getElementById("ruleBanner");
+    if (rb && data.schedule_detail) rb.textContent = "🔔 " + data.schedule_detail;
     renderDDay();
     renderJH();
     if (showFeedback) showToast("최신 시세 반영 완료 (" + (data.updated_at || "-") + ")");
